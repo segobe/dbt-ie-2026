@@ -1,0 +1,190 @@
+version: 2
+
+models:
+  - name: stg_categories
+    description: "One row per product category, cleaned from raw.categories."
+    columns:
+      - name: category_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: parent_category_id
+        description: "Parent category; null for top-level categories."
+
+  - name: stg_customer_addresses
+    description: "One row per customer address, cleaned from raw.customer_addresses."
+    columns:
+      - name: address_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Customer that owns the address."
+
+  - name: stg_customers
+    description: >
+      One row per customer, cleaned from raw.customers. The source's
+      pre-computed total_orders and total_spent are intentionally dropped.
+    columns:
+      - name: customer_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: registered_on
+        description: "Date the customer registered (cast from text)."
+
+  - name: stg_inventory
+    description: >
+      One row per product per warehouse, cleaned from raw.inventory.
+      The grain is (product_id, warehouse).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - product_id
+            - warehouse
+    columns:
+      - name: product_id
+        description: "Part of the composite key; not unique on its own."
+        data_tests:
+          - not_null
+      - name: warehouse
+        description: "Part of the composite key."
+        data_tests:
+          - not_null
+      - name: last_updated_on
+        description: "Date the stock level was last updated (cast from text)."
+
+  - name: stg_marketing_campaigns
+    description: "One row per marketing campaign, cleaned from raw.marketing_campaigns."
+    columns:
+      - name: campaign_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: campaign_status
+        description: "Campaign status (renamed from status)."
+      - name: started_on
+        description: "Campaign start date (cast from text)."
+      - name: ended_on
+        description: "Campaign end date (cast from text); may be in the future."
+
+  - name: stg_order_items
+    description: "One row per order line, cleaned from raw.order_items."
+    columns:
+      - name: order_item_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Order the line belongs to."
+
+  - name: stg_orders
+    description: "One row per order, cleaned from raw.orders."
+    columns:
+      - name: order_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Customer who placed the order."
+      - name: order_status
+        description: "Order status (renamed from status)."
+      - name: ordered_at
+        description: "Timestamp the order was placed (cast from text)."
+
+  - name: stg_payments
+    description: "One row per payment transaction, cleaned from raw.payments."
+    columns:
+      - name: payment_id
+        description: "Primary key, e.g. PAY_1."
+        data_tests:
+          - unique
+          - not_null
+      - name: payment_status
+        description: "Payment status (renamed from status)."
+      - name: paid_at
+        description: "Timestamp of the payment (cast from text)."
+
+  - name: stg_products
+    description: "One row per product, cleaned from raw.products."
+    columns:
+      - name: product_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: product_status
+        description: "Product status (renamed from status)."
+      - name: created_on
+        description: "Date the product was created (cast from text)."
+
+  - name: stg_returns
+    description: "One row per return, cleaned from raw.returns."
+    columns:
+      - name: return_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: returned_on
+        description: "Date of the return (cast from text)."
+
+  - name: stg_reviews
+    description: "One row per product review, cleaned from raw.reviews."
+    columns:
+      - name: review_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: reviewed_on
+        description: "Date of the review (cast from text)."
+
+  - name: stg_shipping
+    description: "One row per shipped order, cleaned from raw.shipping."
+    columns:
+      - name: order_id
+        description: "Primary key; one shipment per order."
+        data_tests:
+          - unique
+          - not_null
+      - name: shipped_on
+        description: "Date the order shipped (cast from text)."
+      - name: estimated_delivery_on
+        description: "Estimated delivery date (cast from text)."
+      - name: delivered_on
+        description: "Actual delivery date (cast from text); null if not delivered yet."
+
+  - name: stg_suppliers
+    description: "One row per supplier, cleaned from raw.suppliers."
+    columns:
+      - name: supplier_id
+        description: "Primary key."
+        data_tests:
+          - unique
+          - not_null
+      - name: supplier_rating
+        description: "Supplier rating (renamed from rating)."
+      - name: contract_started_on
+        description: "Contract start date (cast from text)."
+
+  - name: stg_website_sessions
+    description: "One row per website session, cleaned from raw.website_sessions."
+    columns:
+      - name: session_id
+        description: "Primary key (UUID)."
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Logged-in customer; null for anonymous sessions."
+      - name: traffic_source
+        description: "Acquisition source (renamed from source)."
+      - name: session_started_at
+        description: "Timestamp the session started (cast from text)."
